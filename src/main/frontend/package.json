@@ -24,7 +24,7 @@
     "handlebars": "^4.7.9"
   },
   "devDependencies": {
-    "@springernature/assets-pipeline": "^0.2.1",
+    "@springernature/assets-pipeline": "^0.2.2",
     "@springernature/eslint-config": "^6.1.0",
     "@springernature/stylelint-config": "^0.1.1",
     "browser-sync": "^3.0.3",
