@@ -20,7 +20,7 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
-    "@springernature/elements": "^0.0.1-alpha.17",
+    "@springernature/elements": "^0.0.1-alpha.22",
     "handlebars": "^4.7.9"
   },
   "devDependencies": {
