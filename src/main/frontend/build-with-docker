@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+IFS=$'\n\t'
+
+artifactory_username() {
+  local ARTIFACTORY_USERNAME=${ARTIFACTORY_USERNAME:-}
+  if [[ -z "$ARTIFACTORY_USERNAME" ]]; then
+    ARTIFACTORY_USERNAME=$(vault kv get -field=username springernature/shared/artifactory)
+  fi
+  echo "$ARTIFACTORY_USERNAME"
+}
+
+artifactory_password() {
+  local ARTIFACTORY_PASSWORD=${ARTIFACTORY_PASSWORD:-}
+  if [[ -z "$ARTIFACTORY_PASSWORD" ]]; then
+    ARTIFACTORY_PASSWORD=$(vault kv get -field=password springernature/shared/artifactory)
+  fi
+  echo "$ARTIFACTORY_PASSWORD"
+}
+
+main() {
+  local BASE_DIR
+  BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  cd "$BASE_DIR"
+
+  if [[ -z "${NODE_EXTRA_CA_CERTS:-}" ]]; then
+    docker compose -f "$BASE_DIR/../../../docker-compose.yml" \
+      run \
+      -e ARTIFACTORY_PASSWORD="$(artifactory_password)" \
+      -e ARTIFACTORY_USERNAME="$(artifactory_username)" \
+      -w /root/code/src/main/frontend \
+      app \
+      ./build "$@"
+  else
+    docker compose -f "$BASE_DIR/../../../docker-compose.yml" \
+      run \
+      --env NODE_EXTRA_CA_CERTS="/root/certs/root.pem" \
+      -v "$(dirname $NODE_EXTRA_CA_CERTS):/root/certs" \
+      -e ARTIFACTORY_PASSWORD="$(artifactory_password)" \
+      -e ARTIFACTORY_USERNAME="$(artifactory_username)" \
+      -w /root/code/src/main/frontend \
+      app \
+      ./build "$@"
+  fi
+}
+
+main "$@"

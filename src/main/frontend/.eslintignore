@@ -1,0 +1,5 @@
+node_modules
+generated
+coverage
+assets-pipeline
+/handlebars/templates/_eds/**

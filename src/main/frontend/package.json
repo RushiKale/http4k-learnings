@@ -1,0 +1,89 @@
+{
+  "name": "http4k-sn-template-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for http4k-sn-template",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.17.0",
+    "npm": ">=10.9.2"
+  },
+  "author": "Springer Nature",
+  "license": "ISC",
+  "scripts": {
+    "build": "sn-assets-pipeline build",
+    "lint": "eslint . && npm run lint:sass",
+    "lint:sass": "stylelint './assets/css/**/*.scss' -i ./assets/css/vendor/**/*.scss",
+    "lint:sass:fix": "stylelint './assets/css/**/*.scss' -i ./assets/css/vendor/**/*.scss --fix",
+    "watch": "sn-assets-pipeline watch",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "test:watch": "jest --watch"
+  },
+  "dependencies": {
+    "@springernature/elements": "^0.0.1-alpha.17",
+    "handlebars": "^4.7.9"
+  },
+  "devDependencies": {
+    "@springernature/assets-pipeline": "^0.2.1",
+    "@springernature/eslint-config": "^6.1.0",
+    "@springernature/stylelint-config": "^0.1.1",
+    "browser-sync": "^3.0.3",
+    "esbuild-jest": "^0.5.0",
+    "eslint": "^8.57.1",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-jest": "^27.9.0",
+    "eslint-plugin-no-use-extend-native": "^0.5.0",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-promise": "^6.6.0",
+    "eslint-plugin-unicorn": "^47.0.0",
+    "jest": "^30.0.5",
+    "jest-axe": "^9.0.0",
+    "jest-environment-jsdom": "^30.1.2",
+    "stylelint": "^15.11.0"
+  },
+  "overrides": {
+    "braces": "^3.0.3"
+  },
+  "sasslintConfig": "./node_modules/@springernature/sasslint-config/config/.sass-lint.yml",
+  "jest": {
+    "testEnvironment": "jsdom",
+    "setupFiles": [
+      "<rootDir>/test.env.js"
+    ],
+    "transform": {
+      "\\.hbs$": "<rootDir>/tooling/handlebars-preprocessor.js",
+      "/node_modules/(?!@springernature).+(!spec)\\.hbs$": "<rootDir>/tooling/handlebars-preprocessor.js",
+      "^.+\\.js$": [
+        "esbuild-jest",
+        {
+          "sourcemap": true
+        }
+      ],
+      "/node_modules/(?!@springernature).+(!spec)\\.js$": "esbuild-jest"
+    },
+    "setupFilesAfterEnv": [
+      "<rootDir>/tooling/setup-jest.js"
+    ],
+    "moduleFileExtensions": [
+      "js",
+      "hbs"
+    ],
+    "testPathIgnorePatterns": [
+      "<rootDir>/handlebars/templates/_eds"
+    ],
+    "collectCoverageFrom": [
+      "**/*.{js,hbs}",
+      "!**/node_modules/**",
+      "!**/generated/**",
+      "!**/coverage/**",
+      "!**/bundles/**",
+      "!**/tooling/**",
+      "!**/__contexts__/**",
+      "!<rootDir>/handlebars/templates/_eds/**",
+      "!browser-sync-config.js"
+    ],
+    "transformIgnorePatterns": [
+      "/node_modules/(?!@springernature).+\\.js$"
+    ]
+  }
+}

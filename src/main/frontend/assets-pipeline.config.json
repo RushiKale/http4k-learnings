@@ -1,0 +1,147 @@
+{
+  "tasks": [
+    {
+      "type": "clean",
+      "targets": [
+        "generated/assets",
+        "handlebars/templates/_eds"
+      ]
+    },
+    {
+      "name": "Lint sass files with stylelint",
+      "type": "lintSass",
+      "watchPatterns": [
+        "assets/css/**/*.scss"
+      ],
+      "exitOnError": true
+    },
+    {
+      "name": "Compile sass files with dart Sass",
+      "type": "buildCss",
+      "source": "assets/css",
+      "watchPatterns": [
+        "assets/css/**/*"
+      ],
+      "destination": "generated/assets",
+      "sassOptions": {
+        "sourceMap": true
+      },
+      "autoprefixer": true,
+      "assetsManifestFile": "generated/context-data/assets.json"
+    },
+    {
+      "name": "Lint JS files with eslint",
+      "type": "lintJs",
+      "watchPatterns": [
+        "assets/js/**/*"
+      ],
+      "exitOnError": true
+    },
+    {
+      "name": "Transpile and bundle Javascript files with esbuild",
+      "type": "buildJs",
+      "watchPatterns": [
+        "assets/js/**/*"
+      ],
+      "bundles": [
+        {
+          "entryPoints": [
+            "assets/js/bundles/main.js"
+          ],
+          "outfile": "generated/assets/main.js"
+        },
+        {
+          "entryPoints": [
+            "assets/js/bundles/extra-bundle.js"
+          ],
+          "outfile": "generated/assets/extra-bundle.js"
+        }
+      ],
+      "assetsManifestFile": "generated/context-data/assets.json"
+    },
+    {
+      "name": "Copy necessary assets",
+      "type": "copyAssets",
+      "assets": [
+        {
+          "source": "assets/manifest.json",
+          "destination": "generated/assets/manifest.json"
+        },
+        {
+          "source": "assets/img/logos",
+          "destination": "generated/assets/img/logos"
+        },
+        {
+          "source": "node_modules/@springernature/elements/themes/springernature/img/logo-sn-stacked.svg",
+          "destination": "generated/assets/img/logo-sn-stacked.svg"
+        },
+        {
+          "source": "node_modules/@springernature/elements/themes/springernature/img/logo-sn-vertical.svg",
+          "destination": "generated/assets/img/logo-sn-vertical.svg"
+        },
+        {
+          "source": "assets/img/favicons",
+          "destination": "generated/assets/img/favicons"
+        },
+        {
+          "source": "node_modules/@springernature/elements/themes/springernature/img/icons/eds-i-user-single-medium.svg",
+          "destination": "generated/assets/img/icons/eds-i-user-single-medium.svg"
+        },
+        {
+          "source": "assets/fonts",
+          "destination": "generated/assets/fonts"
+        },
+        {
+          "source": "node_modules/@springernature/elements/components/eds-c-footer/partials",
+          "destination": "handlebars/templates/_eds/components/eds-c-footer"
+        },
+        {
+          "source": "node_modules/@springernature/elements/components/eds-c-footer/eds-c-footer.hbs",
+          "destination": "handlebars/templates/_eds/components/eds-c-footer/eds-c-footer.hbs"
+        },
+        {
+          "source": "node_modules/@springernature/elements/components/eds-c-header-new/partials",
+          "destination": "handlebars/templates/_eds/components/eds-c-header-new"
+        },
+        {
+          "source": "node_modules/@springernature/elements/components/eds-c-header-new/eds-c-header-new.hbs",
+          "destination": "handlebars/templates/_eds/components/eds-c-header-new/eds-c-header-new.hbs"
+        },
+        {
+          "source": "node_modules/@springernature/elements/components/eds-c-data-attributes/eds-c-data-attributes.hbs",
+          "destination": "handlebars/templates/_eds/components/eds-c-data-attributes/eds-c-data-attributes.hbs"
+        }
+      ],
+      "watchPatterns": [
+        "assets/img/{favicons,icons,logos}/**/*.*",
+        "assets/fonts/**/*.*",
+        "assets/browserconfig.xml"
+      ]
+    },
+    {
+      "name": "Watch for changes in templates and/or context data",
+      "type": "watchFiles",
+      "quietWatch": true,
+      "watchPatterns": [
+        "handlebars/**/*.*"
+      ]
+    }
+  ],
+  "watchOptions": {
+    "buildFirst": false,
+    "ignorePatterns": [
+      "*.test.js",
+      "*.spec.js",
+      ".git",
+      "node_modules/**/node_modules"
+    ],
+    "liveReload": {
+      "online": false,
+      "open": false,
+      "port": 8081,
+      "ui": false,
+      "proxy": "local-http4k-sn-template-webapp.springernature.com:8080",
+      "logPrefix": "Live Reload"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+---
+applications:
+  - name: http4k-sn-webapp-template
+    memory: 600M
+    instances: 2
+    buildpacks:
+      - https://github.com/cloudfoundry/java-buildpack.git#v4.77.0
+    routes:
+      - route: http4k-sn-webapp-template-qa.snpaas.private.springernature.com
+    metadata:
+      labels:
+        team: http4k-sn
+        product: http4k-sn-webapp-template
+        environment: qa
+        telemetry.springernature.com/o11y-scrape: true
+    stack: cflinuxfs4
+    env:
+      JAVA_OPTS: -Xmx400m -XX:MaxMetaspaceSize=128m -Dsun.net.inetaddr.ttl=30 -XX:-OmitStackTraceInFastThrow -XX:+PrintCommandLineFlags
+      JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ }}'
+      APP_ENV: qa
+      DEPLOY_ENV: qa
+      RUN_WITH_FAKES: false
+      SENTRY_DSN: https://878386484f1e4e14a41149675aaa014a@o173313.ingest.sentry.io/5880855

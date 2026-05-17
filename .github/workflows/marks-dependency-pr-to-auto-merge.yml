@@ -1,0 +1,38 @@
+name: Enables auto-merge on dependency pull requests
+"on":
+  pull_request:
+    branches:
+      - main
+    paths:
+      - gradle/*
+      - '**/package.json'
+      - '**/package-lock.json'
+      - .github/workflows/marks-dependency-pr-to-auto-merge.yml
+  workflow_dispatch: {}
+concurrency: ${{ github.workflow }}
+jobs:
+  enable-automerge:
+    if: |
+      contains(github.event.pull_request.labels.*.name, 'dependencies')
+      && (
+          contains(github.event.pull_request.labels.*.name, 'gradle')
+          || contains(github.event.pull_request.labels.*.name, 'npm')
+        )
+      && (
+        contains(github.event.pull_request.labels.*.name, 'minor')
+        || contains(github.event.pull_request.labels.*.name, 'patch')
+      )
+    runs-on: ee-runner
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Enable auto-merge
+        run: |
+          # Using the --auto command line flag to only
+          # merge this pull request after all required checks passed
+          gh pr merge --auto --rebase "$PR_URL"
+        env:
+          PR_URL: ${{github.event.pull_request.html_url}}
+          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+

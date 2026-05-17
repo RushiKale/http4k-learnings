@@ -1,0 +1,22 @@
+[versions]
+http4kSn = "8.9.7"
+kotlin = "2.3.20"
+grafanarama = "3.1.4"
+
+[libraries]
+http4kSn = { module = "com.springernature:http4k-sn" }
+snElementsClient = { module = "com.springernature:sn-elements-client" }
+
+grafanarama = { module = "com.springernature:grafanarama", version.ref = "grafanarama" }
+
+kotlinTest = { module = "org.jetbrains.kotlin:kotlin-test" }
+http4kSnTesting = { module = "com.springernature:http4k-sn-testing" }
+http4kTestingHamkrest = { module = "org.http4k:http4k-testing-hamkrest" }
+http4kTemplateHandlebars = { module = "org.http4k:http4k-template-handlebars" }
+
+[bundles]
+test = ["kotlinTest", "http4kSnTesting", "http4kTestingHamkrest"]
+
+[plugins]
+gradle-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+http4kSn = { id = "com.springernature.http4k-sn", version.ref = "http4kSn" }

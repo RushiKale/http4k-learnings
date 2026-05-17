@@ -1,0 +1,32 @@
+team: http4k-sn
+pipeline: http4k-sn-webapp-template
+platform: actions
+slack_channel: "#http4k-sn-template-automated-messages"
+
+feature_toggles:
+  - update-pipeline
+
+triggers:
+- type: git
+  shallow: true
+
+tasks:
+  - type: docker-compose
+    name: build
+    save_artifacts:
+      - target/distributions
+    save_artifacts_on_failure:
+      - target/reports
+    command: ./build clean build --console=plain
+
+  - type: docker-compose
+    name: integration-tests-qa
+    restore_artifacts: true
+    command: bin/run-integration-tests qa
+
+  - type: deploy-cf
+    name: deploy-to-qa
+    api: ((cloudfoundry.api-snpaas))
+    space: http4ksn-example
+    manifest: etc/cf/manifest-qa.yml
+    deploy_artifact: target/distributions/http4k-sn-webapp-template.zip

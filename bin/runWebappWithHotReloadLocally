@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+IFS=$'\n\t'
+
+kill_current_and_descendant_processes() {
+    local pid="$1"
+    local and_self="${2:-false}"
+    if children="$(pgrep -P "$pid")"; then
+        for child in $children; do
+            kill_current_and_descendant_processes "$child" true
+        done
+    fi
+    if [[ "$and_self" == true ]]; then
+		# Just for debug purposes:
+		# echo -n "Killing process "
+		# ps h --pid "$pid"
+
+        kill -9 "$pid"
+    fi
+}
+
+cleanup() {
+	# kills current process and all its descendants
+	kill_current_and_descendant_processes $$
+}
+
+# In case of the Signal interrupt (e.g Ctrl/Cmd + C), call cleanup first!
+trap cleanup SIGINT
+
+main() {
+  if ping -c1 local-http4k-sn-template-webapp.springernature.com | grep local-http4k-sn-template-webapp.springernature.com | grep 127.0.0.1 > /dev/null ; then
+    echo "To see the app running, open http://local-http4k-sn-template-webapp.springernature.com:8080"
+    echo "---------------------------------------------------------------------------------"
+  else
+    echo "You must map local-http4k-sn-template-webapp.springernature.com to localhost"
+    echo "On a mac or linux, execute: sudo sh -c \"echo '127.0.0.1       local-http4k-sn-template-webapp.springernature.com' >> /etc/hosts\""
+    exit 1
+  fi
+  local BASE_DIR
+  BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  cd "$BASE_DIR"
+
+  # Start background frontend resources builder
+  source "$BASE_DIR/src/main/frontend/build-lib.sh"
+  hotreload_frontend "$BASE_DIR/src/main/frontend"
+
+  export HOT_RELOAD_ROOT_DIRECTORY=$BASE_DIR
+
+  DEPLOY_ENV=local USE_HOT_RELOAD=true ./build run
+}
+
+main "$@"

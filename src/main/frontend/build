@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+
+setup_caches() {
+  # use halfpipe task cache dir if present
+  [[ -d "/var/halfpipe/shared-cache" ]] && export npm_config_cache="/var/halfpipe/shared-cache/.npm"
+
+  if [ -n "${npm_config_cache+set}" ]; then
+    echo "Using npm_config_cache=$npm_config_cache"
+  else
+    echo "Using no cache"
+  fi
+}
+
+artifactory_username() {
+  local ARTIFACTORY_USERNAME=${ARTIFACTORY_USERNAME:-}
+  if [[ -z "$ARTIFACTORY_USERNAME" ]]; then
+    ARTIFACTORY_USERNAME=$(vault kv get -field=username springernature/shared/artifactory)
+  fi
+  echo "$ARTIFACTORY_USERNAME"
+}
+
+artifactory_password() {
+  local ARTIFACTORY_PASSWORD=${ARTIFACTORY_PASSWORD:-}
+  if [[ -z "$ARTIFACTORY_PASSWORD" ]]; then
+    ARTIFACTORY_PASSWORD=$(vault kv get -field=password springernature/shared/artifactory)
+  fi
+  echo "$ARTIFACTORY_PASSWORD"
+}
+
+setup_npm_registry() {
+  local auth=$(curl -u"$(artifactory_username):$(artifactory_password)" "https://springernature.jfrog.io/springernature/api/npm/auth")
+  echo "//springernature.jfrog.io/springernature/api/npm/npm/:$auth" >> ".npmrc"
+}
+
+setup_nvm() {
+	if [[ -e ~/.nvm/nvm.sh ]]; then
+      # export the nvm shell to this bash script
+      unset npm_config_prefix
+      . ~/.nvm/nvm.sh
+      nvm use
+    fi
+}
+
+install_dependencies() {
+  local CHECK_FILE="package-lock.json"
+  local CHECKSUM_FILE="$CHECK_FILE.checksum"
+  if [[ -f "$CHECKSUM_FILE" ]] && shasum -sc "$CHECKSUM_FILE"; then
+      echo "Install Node dependencies -- SKIPPED as as dependencies are already installed and unchanged"
+  else
+    echo "Install Node dependencies"
+    npm ci
+    shasum "$CHECK_FILE" > "$CHECKSUM_FILE"
+  fi
+}
+
+remove_tmp_files() {
+  rm -f ".npmrc"
+}
+
+build() {
+  local TASK=${1:-build}
+  echo "Frontend resources; task=$TASK"
+  npm run "$TASK"
+}
+
+main() {
+  local BASE_DIR
+  BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  cd "$BASE_DIR"
+
+  setup_nvm
+  setup_caches
+  setup_npm_registry
+  install_dependencies
+  # Workaround as long as sn-assets-pipeline does not create that directory automatically
+  mkdir -p "generated/context-data"
+  build "$@"
+}
+
+trap "remove_tmp_files" EXIT SIGINT
+
+main "$@"

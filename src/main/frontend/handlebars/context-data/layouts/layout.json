@@ -1,0 +1,35 @@
+{
+  "eds-c-header-new": {},
+  "eds-c-footer": {
+    "navigation": {
+      "links": [
+        {
+          "text": "Help and support",
+          "url": "https://support.springernature.com/en/support/home"
+        },
+        {
+          "text": "Your Privacy Choices / Manage Cookies",
+          "buttonProperties": "data-cc-action=\"preferences\""
+        },
+        {
+          "text": "Accessibility statement",
+          "url": "https://www.springernature.com/gp/info/accessibility"
+        },
+        {
+          "text": "Privacy policy",
+          "url": "https://www.springernature.com/la/legal/privacy-statement/11033522"
+        },
+        {
+          "text": "Terms of use",
+          "url": "https://my-profile.springernature.com/terms-of-use"
+        }
+      ]
+    },
+    "image": {
+      "src": "/assets/img/logos/logo-sn-white.svg",
+      "alt": "Springer Nature",
+      "link": "https://www.springernature.com/"
+    },
+    "corporateFooter": "corporate-footer"
+  }
+}

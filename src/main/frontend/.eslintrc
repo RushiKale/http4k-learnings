@@ -1,0 +1,63 @@
+{
+	"extends":[
+		"@springernature/eslint-config",
+		"@springernature/eslint-config/node",
+		"@springernature/eslint-config/jest"
+	],
+	"rules":{
+		"unicorn/no-null": "off",
+		"unicorn/prefer-module": "off",
+		"unicorn/prefer-node-protocol": "off",
+		"unicorn/consistent-destructuring": "off",
+		"unicorn/no-array-reduce": "off",
+		"unicorn/no-abusive-eslint-disable": "off",
+		"jest/no-conditional-expect": "off",
+		"jest/no-done-callback": "off",
+		"unicorn/prevent-abbreviations": [
+			"error",
+			{
+				"ignore": [
+					"\\.ctx$"
+				]
+			}
+		],
+		"no-unused-vars": [
+			"error",
+			{
+				"args": "all",
+				"argsIgnorePattern": "^_",
+				"caughtErrors": "all",
+				"caughtErrorsIgnorePattern": "^_",
+				"destructuredArrayIgnorePattern": "^_",
+				"varsIgnorePattern": "^_",
+				"ignoreRestSiblings": true
+			}
+		]
+	},
+	"parserOptions":{
+		"ecmaVersion":"2019"
+	},
+	"overrides":[{
+		"files": [
+			"assets/js/bundles/**/*.js",
+			"assets/js/modules/**/*.js"
+		],
+		"rules": {
+			"strict": "off"
+		}
+	}, {
+		"files": [
+			"assets/js/modules/**/*.js",
+			"assets/js/bundles/**/*.js"
+		],
+		"parserOptions": {
+			"sourceType": "module"
+		}
+	}],
+	"globals":{
+		"globalThis": "readonly",
+		"featureFlags": "readonly",
+		"Sentry": "readonly",
+		"window": "writable"
+	}
+}

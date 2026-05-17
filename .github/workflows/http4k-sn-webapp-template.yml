@@ -1,0 +1,293 @@
+# Generated using halfpipe cli version 3.226.0 from file .halfpipe.io.yml for team http4k-sn
+name: http4k-sn-webapp-template
+"on":
+  push:
+    branches:
+    - main
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+env:
+  ARTIFACTORY_PASSWORD: ${{ secrets.EE_ARTIFACTORY_PASSWORD }}
+  ARTIFACTORY_URL: ${{ secrets.EE_ARTIFACTORY_URL }}
+  ARTIFACTORY_USERNAME: ${{ secrets.EE_ARTIFACTORY_USERNAME }}
+  BUILD_VERSION: 2.${{ github.run_number }}.0
+  GIT_REVISION: ${{ github.sha }}
+  RUNNING_IN_CI: "true"
+  VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
+  VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
+concurrency: ${{ github.workflow }}
+jobs:
+  update:
+    name: update
+    runs-on: ee-runner
+    timeout-minutes: 60
+    outputs:
+      synced: ${{ steps.sync.outputs.synced }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        lfs: true
+        show-progress: false
+        ssh-key: ${{ secrets.EE_GITHUB_PRIVATE_KEY }}
+        submodules: recursive
+    - name: Sync workflow with halfpipe manifest
+      id: sync
+      run: halfpipe-update-workflow
+      env:
+        HALFPIPE_FILE_PATH: .halfpipe.io.yml
+    - name: Commit and push changes to workflow
+      if: steps.sync.outputs.synced == 'false'
+      run: |
+        git config user.name halfpipe-io
+        git config user.email halfpipe-io@springernature.com
+        if git commit -am "[halfpipe] synced workflow $GITHUB_WORKFLOW with halfpipe manifest" && git push; then
+          echo ':white_check_mark: Halfpipe successfully updated the workflow' >> $GITHUB_STEP_SUMMARY
+          echo >> $GITHUB_STEP_SUMMARY
+          echo 'This happened because the workflow was generated from a halfpipe manifest with the `update-pipeline` feature enabled. It keeps the workflow in sync with the halfpipe manifest.' >> $GITHUB_STEP_SUMMARY
+          echo >> $GITHUB_STEP_SUMMARY
+          echo '[Halfpipe Documentation](https://ee.public.springernature.app/rel-eng/halfpipe/features/#update_pipeline)' >> $GITHUB_STEP_SUMMARY
+        else
+          echo ':x: Halfpipe failed to update the workflow' >> $GITHUB_STEP_SUMMARY
+          echo >> $GITHUB_STEP_SUMMARY
+          echo 'This may have happened because newer git commits have already been pushed. Check for newer pipeline runs or manually trigger the workflow.' >> $GITHUB_STEP_SUMMARY
+          echo >> $GITHUB_STEP_SUMMARY
+          echo '[Halfpipe Documentation](https://ee.public.springernature.app/rel-eng/halfpipe/features/#update_pipeline)' >> $GITHUB_STEP_SUMMARY
+          exit 1
+        fi
+    - name: 'Notify slack #http4k-sn-template-automated-messages (failure)'
+      if: failure()
+      uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+      with:
+        method: chat.postMessage
+        payload: |-
+          channel: "#http4k-sn-template-automated-messages"
+          text: "❌ workflow ${{ job.status }} `${{ github.workflow }}` ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        token: ${{ secrets.EE_SLACK_TOKEN }}
+    - name: Notify teams (failure)
+      if: failure()
+      uses: springernature/ee-action-ms-teams@v1
+      with:
+        platform-team: http4k-sn
+        style: attention
+        summary: ❌ GitHub Actions workflow failed
+  build:
+    name: build
+    needs:
+    - update
+    if: needs.update.outputs.synced == 'true'
+    runs-on: ee-runner
+    timeout-minutes: 60
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        lfs: true
+        show-progress: false
+        ssh-key: ${{ secrets.EE_GITHUB_PRIVATE_KEY }}
+        submodules: recursive
+    - name: build
+      id: build
+      run: |-
+        docker-compose \
+          -f docker-compose.yml \
+          run \
+          --use-aliases \
+          -e ARTIFACTORY_PASSWORD \
+          -e ARTIFACTORY_URL \
+          -e ARTIFACTORY_USERNAME \
+          -e BUILD_VERSION \
+          -e CI \
+          -e EE_PLATFORM_TEAM \
+          -e GIT_REVISION \
+          -e RUNNING_IN_CI \
+          -e VAULT_ROLE_ID \
+          -e VAULT_SECRET_ID \
+          -v /mnt/halfpipe-cache/http4k-sn:/var/halfpipe/shared-cache \
+          -v /var/run/docker.sock:/var/run/docker.sock \
+          app \
+          ./build clean build --console=plain
+      env:
+        CI: "true"
+        EE_PLATFORM_TEAM: http4k-sn
+        RUNNING_IN_CI: "true"
+    - name: Package artifacts
+      run: tar -cvf /tmp/halfpipe-artifacts-${{ github.job }}.tar target/distributions
+      working-directory: ${{ github.workspace }}
+    - name: Upload artifacts
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: artifacts-${{ github.job }}
+        path: /tmp/halfpipe-artifacts-${{ github.job }}.tar
+        retention-days: 2
+    - name: Package artifacts-failure
+      if: failure()
+      run: tar -cvf /tmp/halfpipe-artifacts-${{ github.job }}.tar target/reports
+      working-directory: ${{ github.workspace }}
+    - name: Upload artifacts-failure
+      if: failure()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: artifacts-failure-${{ github.job }}
+        path: /tmp/halfpipe-artifacts-${{ github.job }}.tar
+        retention-days: 2
+    - name: Docker cleanup
+      if: always()
+      run: docker-compose -f docker-compose.yml down
+    - name: 'Notify slack #http4k-sn-template-automated-messages (failure)'
+      if: failure()
+      uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+      with:
+        method: chat.postMessage
+        payload: |-
+          channel: "#http4k-sn-template-automated-messages"
+          text: "❌ workflow ${{ job.status }} `${{ github.workflow }}` ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        token: ${{ secrets.EE_SLACK_TOKEN }}
+    - name: Notify teams (failure)
+      if: failure()
+      uses: springernature/ee-action-ms-teams@v1
+      with:
+        platform-team: http4k-sn
+        style: attention
+        summary: ❌ GitHub Actions workflow failed
+  integration-tests-qa:
+    name: integration-tests-qa
+    needs:
+    - build
+    runs-on: ee-runner
+    timeout-minutes: 60
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        lfs: true
+        show-progress: false
+        ssh-key: ${{ secrets.EE_GITHUB_PRIVATE_KEY }}
+        submodules: recursive
+    - name: Download artifacts
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        merge-multiple: true
+    - name: Extract artifacts
+      run: for f in halfpipe-artifacts-*.tar; do tar -xvf $f; done; rm halfpipe-artifacts-*.tar
+      working-directory: ${{ github.workspace }}
+    - name: integration-tests-qa
+      id: integration-tests-qa
+      run: |-
+        docker-compose \
+          -f docker-compose.yml \
+          run \
+          --use-aliases \
+          -e ARTIFACTORY_PASSWORD \
+          -e ARTIFACTORY_URL \
+          -e ARTIFACTORY_USERNAME \
+          -e BUILD_VERSION \
+          -e CI \
+          -e EE_PLATFORM_TEAM \
+          -e GIT_REVISION \
+          -e RUNNING_IN_CI \
+          -e VAULT_ROLE_ID \
+          -e VAULT_SECRET_ID \
+          -v /mnt/halfpipe-cache/http4k-sn:/var/halfpipe/shared-cache \
+          -v /var/run/docker.sock:/var/run/docker.sock \
+          app \
+          bin/run-integration-tests qa
+      env:
+        CI: "true"
+        EE_PLATFORM_TEAM: http4k-sn
+        RUNNING_IN_CI: "true"
+    - name: Docker cleanup
+      if: always()
+      run: docker-compose -f docker-compose.yml down
+    - name: 'Notify slack #http4k-sn-template-automated-messages (failure)'
+      if: failure()
+      uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+      with:
+        method: chat.postMessage
+        payload: |-
+          channel: "#http4k-sn-template-automated-messages"
+          text: "❌ workflow ${{ job.status }} `${{ github.workflow }}` ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        token: ${{ secrets.EE_SLACK_TOKEN }}
+    - name: Notify teams (failure)
+      if: failure()
+      uses: springernature/ee-action-ms-teams@v1
+      with:
+        platform-team: http4k-sn
+        style: attention
+        summary: ❌ GitHub Actions workflow failed
+  deploy-to-qa:
+    name: deploy-to-qa
+    needs:
+    - integration-tests-qa
+    runs-on: ee-runner
+    timeout-minutes: 60
+    steps:
+    - name: Vault secrets
+      id: secrets
+      uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
+      with:
+        exportEnv: false
+        method: approle
+        roleId: ${{ env.VAULT_ROLE_ID }}
+        secretId: ${{ env.VAULT_SECRET_ID }}
+        secrets: |
+          /springernature/data/http4k-sn/platform/cloudfoundry api-snpaas | springernature_data_http4k-sn_platform_cloudfoundry_api-snpaas ;
+          /springernature/data/http4k-sn/platform/cloudfoundry org-snpaas | springernature_data_http4k-sn_platform_cloudfoundry_org-snpaas ;
+          /springernature/data/http4k-sn/platform/cloudfoundry password-snpaas | springernature_data_http4k-sn_platform_cloudfoundry_password-snpaas ;
+          /springernature/data/http4k-sn/platform/cloudfoundry username-snpaas | springernature_data_http4k-sn_platform_cloudfoundry_username-snpaas ;
+        url: https://vault.halfpipe.io
+    - name: Checkout code
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        lfs: true
+        show-progress: false
+        ssh-key: ${{ secrets.EE_GITHUB_PRIVATE_KEY }}
+        submodules: recursive
+    - name: Download artifacts
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        merge-multiple: true
+    - name: Extract artifacts
+      run: for f in halfpipe-artifacts-*.tar; do tar -xvf $f; done; rm halfpipe-artifacts-*.tar
+      working-directory: ${{ github.workspace }}
+    - name: Deploy
+      uses: springernature/ee-action-deploy-cf@v1
+      with:
+        api: ${{ steps.secrets.outputs.springernature_data_http4k-sn_platform_cloudfoundry_api-snpaas }}
+        appPath: target/distributions/http4k-sn-webapp-template.zip
+        cliVersion: cf7
+        command: halfpipe-all
+        gitUri: git@github.com:springernature/http4k-sn-webapp-template.git
+        manifestPath: etc/cf/manifest-qa.yml
+        org: ${{ steps.secrets.outputs.springernature_data_http4k-sn_platform_cloudfoundry_org-snpaas }}
+        password: ${{ steps.secrets.outputs.springernature_data_http4k-sn_platform_cloudfoundry_password-snpaas }}
+        space: http4ksn-example
+        team: http4k-sn
+        testDomain: springernature.app
+        username: ${{ steps.secrets.outputs.springernature_data_http4k-sn_platform_cloudfoundry_username-snpaas }}
+      env:
+        CF_ENV_VAR_BUILD_URL: https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}
+    - name: Summary
+      run: |-
+        echo ":rocket: **Deployment Successful**" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "[SNPaaS Mission Control](https://mission-control.snpaas.eu/)" >> $GITHUB_STEP_SUMMARY
+    - name: 'Notify slack #http4k-sn-template-automated-messages (failure)'
+      if: failure()
+      uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+      with:
+        method: chat.postMessage
+        payload: |-
+          channel: "#http4k-sn-template-automated-messages"
+          text: "❌ workflow ${{ job.status }} `${{ github.workflow }}` ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        token: ${{ secrets.EE_SLACK_TOKEN }}
+    - name: Notify teams (failure)
+      if: failure()
+      uses: springernature/ee-action-ms-teams@v1
+      with:
+        platform-team: http4k-sn
+        style: attention
+        summary: ❌ GitHub Actions workflow failed

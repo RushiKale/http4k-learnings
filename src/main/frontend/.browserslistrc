@@ -1,0 +1,7 @@
+defaults
+not ie 11
+ff > 66
+chrome > 75
+safari > 11
+edge > 78
+opera > 61

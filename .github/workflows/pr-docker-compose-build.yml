@@ -1,0 +1,118 @@
+name: PR execute builds
+
+# Reusable Workflow for building/testing an application in a PR
+#
+# ## Example
+#
+# ```yaml
+# jobs:
+#   build:
+#     uses: springernature/repo/.github/workflows/reusable/pr-docker-compose-build.yml@main
+#     secrets: inherit
+#     with:
+#       team: my-team
+# ```
+
+
+on:
+  workflow_call:
+    inputs:
+      # required
+      team:
+        description: Vault team name. Used to resolve cache folder.
+        required: true
+        type: string
+      # optional
+      dockerComposeFile:
+        description: Filename and path to the docker-compose file to use for the build.
+        required: false
+        type: string
+        default: docker-compose.yml
+      service:
+        description: Service from docker compose to run.
+        required: false
+        type: string
+        default: app
+      command:
+        description: Command to execute for the build.
+        required: false
+        type: string
+        default: ./build
+      workingDir:
+        description: Working directory
+        required: false
+        type: string
+      gitRevision:
+        description: Build version.
+        required: false
+        type: string
+      buildVersion:
+        description: Build version, if needed to create versioned artefacts.
+        required: false
+        type: string
+
+      # general options
+      slackChannel:
+        description: Slack channel to send failure notification to
+        required: false
+        type: string
+jobs:
+  build:
+    runs-on: ee-runner
+    timeout-minutes: 60
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          lfs: true
+          show-progress: false
+          ssh-key: ${{ secrets.EE_GITHUB_PRIVATE_KEY }}
+          submodules: recursive
+
+      - name: Build
+        run: |-
+          docker-compose -f ${{ inputs.dockerComposeFile }} pull
+          docker-compose -f ${{ inputs.dockerComposeFile }} run \
+            --use-aliases \
+            -e ARTIFACTORY_PASSWORD="${{ secrets.EE_ARTIFACTORY_PASSWORD }}" \
+            -e ARTIFACTORY_URL="${{ secrets.EE_ARTIFACTORY_URL }}" \
+            -e ARTIFACTORY_USERNAME="${{ secrets.EE_ARTIFACTORY_USERNAME }}" \
+            -e BUILD_VERSION="${{ inputs.buildVersion }}" \
+            -e DOCKER_CERT_PATH \
+            -e DOCKER_HOST=tcp://docker:2376 \
+            -e DOCKER_TLS_CERTDIR \
+            -e DOCKER_TLS_VERIFY \
+            -e GIT_REVISION="${{ inputs.gitRevision }}" \
+            -e RUNNING_IN_CI="true" \
+            -v /certs:/certs \
+            -v /mnt/halfpipe-cache/${{ inputs.team }}:/var/halfpipe/shared-cache \
+            ${{ inputs.workingDir != '' && format('-w {0}', inputs.workingDir) || '' }} \
+            ${{ inputs.service }} \
+            ${{ inputs.command }}
+
+      - name: Package artifacts-failure
+        if: failure()
+        run: find . -d -path "**/target/reports" -exec tar -cvf /tmp/pr-test-report-artifacts.tar {} +
+        working-directory: ${{ github.workspace }}
+
+      - name: Upload artifacts-failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: artifacts-failure
+          path: /tmp/pr-test-report-artifacts.tar
+
+      - name: Docker cleanup
+        if: always()
+        run: docker-compose -f ${{ inputs.dockerComposeFile }} down
+
+      - name: Notify Slack
+        if: inputs.slackChannel != '' && failure()
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.EE_SLACK_TOKEN }}
+          payload: |
+            channel: '${{ inputs.slackChannel }}'
+            text: ':redsiren: Pull request <${{github.event.pull_request.html_url}}|${{ github.event.pull_request.title }}>: Tests failed (Details: <https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}|${{ github.repository }} // ${{ github.repository }} // ${{ github.workflow }} / ${{ github.job }} / ${{ github.run_number }}>)'

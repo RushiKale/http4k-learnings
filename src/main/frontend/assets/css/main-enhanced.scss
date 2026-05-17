@@ -1,0 +1,22 @@
+/**
+ * Enhanced Bootstrap the rest of the styles on cut the mustard.
+ */
+
+@import '../../node_modules/@springernature/elements/themes/springernature/scss/enhanced';
+@import '../../node_modules/@springernature/elements/themes/springernature/scss/utilities';
+
+// Tokens
+@import '../../node_modules/@springernature/elements/themes/springernature/scss/tokens/literal/color.tokens';
+@import './00-tokens';
+
+// 40-Base
+
+@import '40-base/fonts';
+@import '40-base/body';
+
+// 50-Components
+
+// EDS components
+@import '../../node_modules/@springernature/elements/components/skip-link';
+@import '../../node_modules/@springernature/elements/components/eds-c-footer';
+@import '../../node_modules/@springernature/elements/components/eds-c-header-new';

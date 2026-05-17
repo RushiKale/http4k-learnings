@@ -1,0 +1,22 @@
+/**
+ * Basic Styles for all pages, included on pages that both do and dont cut the
+ * mustard, keep to a minimum.
+ */
+
+@import 'core';
+
+// BASE
+
+button { // Will be overriden by .u-button class.
+	padding: 2px 4px;
+}
+
+.core-browser {
+	body {
+		padding: 24px 48px;
+	}
+
+	.u-core-display-none {
+		display: none;
+	}
+}

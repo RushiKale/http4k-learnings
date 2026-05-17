@@ -1,0 +1,30 @@
+version: '3'
+services:
+  app:
+    image: eu.gcr.io/halfpipe-io/build-openjdk21
+    command: ./build
+    working_dir: /root/code/grafana-dashboard
+    volumes:
+      - ..:/root/code:delegated
+      - $HOME/.gradle:/root/.gradle:delegated
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '8'
+          memory: 8G
+    cap_drop:
+      - NET_ADMIN
+      - SYS_ADMIN
+
+networks:
+  internal:
+    name: internal
+

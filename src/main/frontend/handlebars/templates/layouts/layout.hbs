@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" class="core-browser">
+<head>
+	{{#unless isCoreXp}}
+		<script type="text/javascript">
+			// JS Detection Script
+			(function (e) {
+				var t = e.documentElement, n = e.implementation;
+				t.className += ' js';
+			})(document)
+		</script>
+	{{/unless}}
+
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<title data-test="page-title">{{#if title}}{{title}}{{else}}http4k-sn-template Webapp{{/if}}</title>
+
+	<meta name="description" content="Give a description">
+
+	{{!-- Favicons stack --}}
+	<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicons/favicon-96x96.png">
+	<link rel="icon" type="image/svg+xml" href="/assets/img/favicons/favicon.svg" />
+	<link rel="shortcut icon" href="/assets/img/favicons/favicon.ico">
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicons/apple-touch-icon.png">
+	<link rel="manifest" href="/assets/manifest.json">
+
+    {{#if stylesheets}}
+        {{#each stylesheets}}
+            {{#if enhanced}}
+                {{#unless isCoreXp}}
+					<link rel="stylesheet" href="/assets/{{file}}"
+						media="only print, only all and (prefers-color-scheme: no-preference), only all and (prefers-color-scheme: light), only all and (prefers-color-scheme: dark)"
+						data-type="enhanced-stylesheet">
+                {{/unless}}
+            {{else}}
+                <link rel="stylesheet" href="/assets/{{file}}">
+			{{/if}}
+		{{/each}}
+    {{else}}
+        <link rel="stylesheet" href="/assets/{{assets.main-core.css}}">
+		{{#unless isCoreXp}}
+			<link rel="stylesheet" href="/assets/{{assets.main-enhanced.css}}"
+				media="only print, only all and (prefers-color-scheme: no-preference), only all and (prefers-color-scheme: light), only all and (prefers-color-scheme: dark)"
+				data-type="enhanced-stylesheet">
+		{{/unless}}
+    {{/if}}
+
+	{{#unless isCoreXp}}
+		<script type="text/javascript" data-test="head-script-tag">
+			var linkEl = document.querySelector('[data-type="enhanced-stylesheet"]');
+
+			if (linkEl && window.matchMedia && window.matchMedia(linkEl.media).matches) {
+				// Switch off core styling.
+				document.querySelector('html').classList.remove('core-browser');
+			}
+		</script>
+	{{/unless}}
+
+	<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+		<symbol id="eds-i-user-account-medium" viewBox="0 0 24 24" fill="currentColor">
+			<path d="M12 1c6.075 0 11 4.925 11 11s-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1Zm0 16c-1.806 0-3.52.994-4.664 2.698A8.947 8.947 0 0 0 12 21a8.958 8.958 0 0 0 4.664-1.301C15.52 17.994 13.806 17 12 17Zm0-14a9 9 0 0 0-6.25 15.476C7.253 16.304 9.54 15 12 15s4.747 1.304 6.25 3.475A9 9 0 0 0 12 3Zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
+		</symbol>
+		<symbol viewBox="0 0 24 24" fill="currentColor" id="eds-i-notification-medium">
+			<path d="M14 20a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2h4ZM3 18l-.133-.007c-1.156-.124-1.156-1.862 0-1.986l.3-.012C4.32 15.923 5 15.107 5 14V9.5C5 5.368 8.014 2 12 2s7 3.368 7 7.5V14c0 1.107.68 1.923 1.832 1.995l.301.012c1.156.124 1.156 1.862 0 1.986L21 18H3Zm9-14C9.17 4 7 6.426 7 9.5V14c0 .671-.146 1.303-.416 1.858L6.51 16h10.979l-.073-.142a4.192 4.192 0 0 1-.412-1.658L17 14V9.5C17 6.426 14.83 4 12 4Z"/></symbol>
+		</symbol>
+		<symbol  id="eds-i-work-medium"  viewBox="0 0 24 24" fill="currentColor" >
+			<path d="M4 3.53808C4 3.24519 4.23975 3 4.5451 3H14.1778L19 7.80031V8C19 8.55228 19.4477 9 20 9C20.5523 9 21 8.55228 21 8V7.38477C21 7.11876 20.894 6.86372 20.7055 6.67605L15.2962 1.29129C15.1088 1.10473 14.8551 1 14.5907 1H4.5451C3.14377 1 2 2.13206 2 3.53808V20.5007C2 21.882 3.11988 23 4.5 23H8C8.55228 23 9 22.5523 9 22C9 21.4477 8.55228 21 8 21H4.5C4.22327 21 4 20.7762 4 20.5007V3.53808Z" />
+			<path fill-rule="evenodd" clip-rule="evenodd" d="M19.8764 10.7698C19.6887 10.5822 19.4341 10.4768 19.1687 10.4769C18.9033 10.4771 18.6489 10.5827 18.4614 10.7706L11.2306 18.0167C11.0776 18.1701 10.9785 18.3691 10.9483 18.5836L10.4867 21.8605C10.443 22.1707 10.5472 22.4835 10.7682 22.7055C10.9892 22.9275 11.3015 23.0331 11.6118 22.9909L14.8888 22.5447C15.1054 22.5152 15.3064 22.4155 15.461 22.261L22.7071 15.0148C22.8947 14.8273 23 14.5729 23 14.3077C23 14.0425 22.8947 13.7881 22.7071 13.6006L19.8764 10.7698ZM12.8821 19.1931L19.17 12.8919L20.5858 14.3077L14.285 20.6085L12.6515 20.8309L12.8821 19.1931Z" />
+			<path d="M11.0812 4.68628C11.5307 5.00729 11.6347 5.63184 11.3137 6.08125L8.81373 9.58125C8.64288 9.82045 8.37543 9.97236 8.08248 9.99661C7.78953 10.0209 7.50075 9.91498 7.29289 9.70712L5.79289 8.20712C5.40237 7.8166 5.40237 7.18343 5.79289 6.79291C6.18342 6.40239 6.81658 6.40239 7.20711 6.79291L7.8724 7.4582L9.68627 4.91878C10.0073 4.46937 10.6318 4.36527 11.0812 4.68628Z" />
+			<path d="M11.3137 12.0813C11.6347 11.6318 11.5307 11.0073 11.0812 10.6863C10.6318 10.3653 10.0073 10.4694 9.68627 10.9188L7.8724 13.4582L7.20711 12.7929C6.81658 12.4024 6.18342 12.4024 5.79289 12.7929C5.40237 13.1834 5.40237 13.8166 5.79289 14.2071L7.29289 15.7071C7.50075 15.915 7.78953 16.0209 8.08248 15.9966C8.37543 15.9724 8.64288 15.8205 8.81373 15.5813L11.3137 12.0813Z" />
+		</symbol>
+	</svg>
+</head>
+
+<body>
+	<a data-test="skip-link" class="c-skip-link" href="{{#if skipLinkHref}}{{skipLinkHref}}{{else}}#main-content{{/if}}">Skip to content</a>
+	{{#with eds-c-header-new}}
+		{{> eds-c-header-new }}
+	{{/with}}
+	{{#with eds-c-header-new.headerYourWork.notifications}}
+		<div class="u-js-hide">
+			<div class="u-container">
+				{{> eds-c-header-new-notifications}}
+			</div>
+		</div>
+	{{/with}}
+
+	{{> @partial-block }}
+
+	{{#with eds-c-footer}}
+		{{> eds-c-footer}}
+	{{/with}}
+
+	{{#with eds-c-header-new.headerAccount}}
+		<div class="u-js-hide">
+			<div class="u-container">
+				{{> eds-c-header-new-account}}
+			</div>
+		</div>
+	{{/with}}
+	{{#with eds-c-header-new.headerYourWork}}
+		<div class="u-js-hide">
+			<div class="u-container">
+				{{> eds-c-header-new-your-work}}
+			</div>
+		</div>
+	{{/with}}
+
+
+	{{!-- Here we are checking via matchMedia if our browser is in the --}}
+	{{!-- "enhanced" browsers group. If yes we are loading the JS file. --}}
+	{{!-- Details: https://github.com/springernature/frontend-playbook/blob/main/practices/graded-browser-support.md --}}
+	{{#if scripts}}
+		<script data-test="custom-scripts">
+			window.addEventListener('DOMContentLoaded', () => {
+                var linkEl = document.querySelector('[data-type="enhanced-stylesheet"]');
+				if (linkEl && window.matchMedia && window.matchMedia(linkEl.media).matches) {
+					var script;
+					{{#each scripts}}
+						script = document.createElement('script');
+						script.src = '/assets/{{file}}';
+						{{#if async}}
+							script.async = true;
+						{{/if}}
+						{{#if defer}}
+							script.defer = true;
+						{{/if}}
+						script.type = 'text/javascript';
+						document.body.appendChild(script);
+					{{/each}}
+				}
+			});
+		</script>
+	{{else}}
+		<script data-test="default-scripts">
+			window.addEventListener('DOMContentLoaded', () => {
+                var linkEl = document.querySelector('[data-type="enhanced-stylesheet"]');
+				if (linkEl && window.matchMedia && window.matchMedia(linkEl.media).matches) {
+					var script = document.createElement('script');
+					script.src = '/assets/{{assets.main.js}}';
+					script.type = 'text/javascript';
+					document.body.appendChild(script);
+				}
+			});
+		</script>
+	{{/if}}
+</body>
+</html>

@@ -1,0 +1,52 @@
+version: '3'
+services:
+  prepare:
+    image: eu.gcr.io/halfpipe-io/build-bash
+    command: ./.github/prepare-and-cleanup-project/prepare
+    working_dir: /root/code
+    volumes:
+      - ../..:/root/code:delegated
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '8'
+          memory: 8G
+    cap_drop:
+      - NET_ADMIN
+      - SYS_ADMIN
+  cleanup:
+    image: eu.gcr.io/halfpipe-io/build-bash
+    command: ./.github/prepare-and-cleanup-project/cleanup
+    working_dir: /root/code
+    volumes:
+      - ../..:/root/code:delegated
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '16'
+          memory: 8G
+    cap_drop:
+      - NET_ADMIN
+      - SYS_ADMIN
+
+networks:
+  internal:
+    name: internal
+
+

@@ -1,0 +1,23 @@
+---
+applications:
+  - name: your-application-name
+    memory: 600M
+    instances: 2
+    buildpacks:
+      - https://github.com/cloudfoundry/java-buildpack.git#v4.77.0
+    routes:
+      - route: http4k-sn-template.springernature.app
+    metadata:
+      labels:
+        # team: your-team-name
+        # product: your-product-name
+        # environment: dev
+        telemetry.springernature.com/o11y-scrape: true
+    stack: cflinuxfs4
+    env:
+      JAVA_OPTS: -Xmx128m -Xms128m -Xss256k -XX:MaxMetaspaceSize=48m -XX:+UseG1GC -XX:MaxGCPauseMillis=250 -Dsun.net.inetaddr.ttl=30 -XX:-OmitStackTraceInFastThrow
+      JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ }}'
+      APP_ENV: live
+      DEPLOY_ENV: live
+      RUN_WITH_FAKES: false
+      # SENTRY_DSN: your-sentry-DSN

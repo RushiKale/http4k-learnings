@@ -1,0 +1,31 @@
+name: Test pull requests
+"on":
+  pull_request:
+    branches:
+      - main
+    paths:
+      - src/**
+      - build
+      - '*.gradle.kts'
+      - gradle/**
+      - .github/workflows/tests-pr.yml
+      - .github/workflows/pr-docker-compose-build.yml
+  workflow_dispatch: {}
+concurrency: ${{ github.workflow }}
+jobs:
+  unit-tests:
+    uses: ./.github/workflows/pr-docker-compose-build.yml
+    secrets: inherit
+    with:
+      team: 'http4k-sn'
+      command: './build clean build'
+      gitRevision: ${{ github.sha }}
+      buildVersion: 2.${{ github.run_number }}.0
+  integration-tests:
+    uses: ./.github/workflows/pr-docker-compose-build.yml
+    secrets: inherit
+    with:
+      team: 'http4k-sn'
+      command: './build clean integrationTest'
+      gitRevision: ${{ github.sha }}
+      buildVersion: 2.${{ github.run_number }}.0

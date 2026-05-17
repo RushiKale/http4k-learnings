@@ -1,0 +1,175 @@
+<html>
+<head>
+<title>setup-macos-zsh.md</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #c77dbb; font-style: italic;}
+.s4 { color: #6aab73;}
+.s5 { color: #56a8f5;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+setup-macos-zsh.md</font>
+</center></td></tr></table>
+<pre><span class="s0"># </span><span class="s2">Local Setup </span><span class="s1">(</span><span class="s2">macOS + zsh</span><span class="s1">)</span>
+
+<span class="s2">This guide is for teammates who want to run `http4k-sn-webapp-template` locally.</span>
+
+<span class="s0">## </span><span class="s2">1</span><span class="s1">) </span><span class="s2">Required dependencies</span>
+
+<span class="s0">- </span><span class="s1">**</span><span class="s2">JDK 21</span><span class="s1">** (</span><span class="s2">project toolchain is Java 21; see `build.gradle.kts` and `.sdkmanrc`</span><span class="s1">)</span>
+<span class="s0">- </span><span class="s1">**</span><span class="s2">Gradle wrapper</span><span class="s1">** (</span><span class="s2">already in repo as `./gradlew`</span><span class="s1">)</span>
+<span class="s0">- </span><span class="s1">**</span><span class="s2">Node.js 22</span><span class="s1">** (</span><span class="s2">see `.nvmrc`</span><span class="s1">)</span>
+<span class="s0">- </span><span class="s1">**</span><span class="s2">npm </span><span class="s1">&gt;</span><span class="s2">= 10.9.2</span><span class="s1">** (</span><span class="s2">see `src/main/frontend/package.json`</span><span class="s1">)</span>
+<span class="s0">- </span><span class="s1">**</span><span class="s2">Artifactory credentials</span><span class="s1">** (</span><span class="s2">`ARTIFACTORY_USERNAME`, `ARTIFACTORY_PASSWORD`</span><span class="s1">)</span>
+<span class="s0">- </span><span class="s1">**</span><span class="s2">Docker Desktop</span><span class="s1">** (</span><span class="s2">required for default frontend build path `build-with-docker`</span><span class="s1">)</span>
+
+<span class="s2">Optional but recommended</span><span class="s1">:</span>
+<span class="s0">- </span><span class="s1">**</span><span class="s2">SDKMAN</span><span class="s1">!** (</span><span class="s2">for Java version management</span><span class="s1">)</span>
+<span class="s0">- </span><span class="s1">**</span><span class="s2">NVM</span><span class="s1">** (</span><span class="s2">for Node version management</span><span class="s1">)</span>
+<span class="s0">- </span><span class="s1">**</span><span class="s2">Vault CLI + VPN</span><span class="s1">** (</span><span class="s2">if you fetch credentials from Vault via repo scripts</span><span class="s1">)</span>
+
+<span class="s2">Throughout this guide, use your local clone path as `REPO_ROOT`.</span>
+
+<span class="s0">## </span><span class="s2">2</span><span class="s1">) </span><span class="s2">One-time setup</span>
+
+<span class="s0">### </span><span class="s2">Install/activate Java 21</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">java -version</span>
+<span class="s4">/usr/libexec/java_home -V</span>
+<span class="s0">```</span>
+
+<span class="s2">If Java 21 is not active, install and select it </span><span class="s1">(</span><span class="s2">example with SDKMAN</span><span class="s1">):</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">sdk env install</span>
+<span class="s4">sdk env</span>
+<span class="s4">java -version</span>
+<span class="s0">```</span>
+
+<span class="s0">### </span><span class="s2">Install/activate Node from `.nvmrc`</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">export REPO_ROOT=&quot;/path/to/http4k-sn-webapp-template&quot;</span>
+<span class="s4">cd &quot;$REPO_ROOT&quot;</span>
+<span class="s4">nvm install</span>
+<span class="s4">nvm use</span>
+<span class="s4">node -v</span>
+<span class="s4">npm -v</span>
+<span class="s0">```</span>
+
+<span class="s0">### </span><span class="s2">Set Artifactory credentials</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">export ARTIFACTORY_USERNAME=&quot;&lt;your-username&gt;&quot;</span>
+<span class="s4">export ARTIFACTORY_PASSWORD=&quot;&lt;your-password&gt;&quot;</span>
+<span class="s0">```</span>
+
+<span class="s2">Persist in `</span><span class="s1">~</span><span class="s2">/.zshrc` if needed.</span>
+
+<span class="s0">## </span><span class="s2">3</span><span class="s1">) </span><span class="s2">Configuration changes before running</span>
+
+<span class="s0">- </span><span class="s2">Keep credentials in environment variables </span><span class="s1">(</span><span class="s2">recommended</span><span class="s1">)</span><span class="s2">.</span>
+<span class="s0">- </span><span class="s2">Avoid committing credentials into `settings.gradle.kts` or any tracked file.</span>
+<span class="s0">- </span><span class="s2">If your IDE was open before setting env vars, restart IDE so Gradle sees them.</span>
+
+<span class="s0">## </span><span class="s2">4</span><span class="s1">) </span><span class="s2">Run the app</span>
+
+<span class="s2">From repo root</span><span class="s1">:</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">cd &quot;$REPO_ROOT&quot;</span>
+<span class="s4">./build run</span>
+<span class="s0">```</span>
+
+<span class="s2">Open</span><span class="s1">:</span>
+<span class="s0">- </span><span class="s2">`</span><span class="s5">http://localhost:8080/</span><span class="s2">`</span>
+
+<span class="s0">## </span><span class="s2">5</span><span class="s1">) </span><span class="s2">Run without Docker </span><span class="s1">(</span><span class="s2">local hot reload</span><span class="s1">)</span>
+
+<span class="s2">Use this when Docker is unavailable or you want local frontend hot reload</span><span class="s1">:</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">cd &quot;$REPO_ROOT&quot;</span>
+<span class="s4">HOT_RELOAD_ROOT_DIRECTORY=&quot;$REPO_ROOT&quot; ./gradlew run</span>
+<span class="s0">```</span>
+
+<span class="s2">Important</span><span class="s1">:</span>
+<span class="s0">- </span><span class="s2">`HOT_RELOAD_ROOT_DIRECTORY` must be an </span><span class="s1">**</span><span class="s2">absolute project path</span><span class="s1">**</span><span class="s2">.</span>
+<span class="s0">- </span><span class="s2">Do not set it to `1` or another non-path value.</span>
+
+<span class="s2">You can also use the helper script</span><span class="s1">:</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">cd &quot;$REPO_ROOT&quot;</span>
+<span class="s4">./bin/runWebappWithHotReloadLocally</span>
+<span class="s0">```</span>
+
+<span class="s2">If the script asks for host mapping, add this entry to `/etc/hosts`</span><span class="s1">:</span>
+
+<span class="s0">- </span><span class="s2">`127.0.0.1 local-http4k-sn-template-webapp.springernature.com`</span>
+
+<span class="s0">## </span><span class="s2">6</span><span class="s1">) </span><span class="s2">Useful commands</span>
+
+<span class="s2">Build all</span><span class="s1">:</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">./build</span>
+<span class="s0">```</span>
+
+<span class="s2">Unit tests</span><span class="s1">:</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">./gradlew test</span>
+<span class="s0">```</span>
+
+<span class="s2">Integration tests</span><span class="s1">:</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">./gradlew integrationTest</span>
+<span class="s0">```</span>
+
+<span class="s2">Stop app using port 8080</span><span class="s1">:</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">lsof -nP -iTCP:8080 -sTCP:LISTEN</span>
+<span class="s4">kill &lt;pid&gt;</span>
+<span class="s0">```</span>
+
+<span class="s0">## </span><span class="s2">7</span><span class="s1">) </span><span class="s2">Common failures</span>
+
+<span class="s0">### </span><span class="s2">`Environment variables ARTIFACTORY_USERNAME and ARTIFACTORY_PASSWORD must be set`</span>
+<span class="s2">Set both env vars in the same shell </span><span class="s1">(</span><span class="s2">or IDE run configuration</span><span class="s1">)</span><span class="s2">, then rerun.</span>
+
+<span class="s2">Temporary local bypass </span><span class="s1">(</span><span class="s2">last resort</span><span class="s1">):</span>
+
+<span class="s0">1. </span><span class="s2">In `settings.gradle.kts`, comment out the env guard block at lines 1-5.</span>
+<span class="s0">2. </span><span class="s2">Print your current shell values</span><span class="s1">:</span>
+
+<span class="s0">```</span><span class="s3">zsh</span>
+<span class="s4">echo &quot;$ARTIFACTORY_USERNAME&quot;</span>
+<span class="s4">echo &quot;$ARTIFACTORY_PASSWORD&quot;</span>
+<span class="s0">```</span>
+
+<span class="s0">3. </span><span class="s2">If values exist, use them in your local `settings.gradle.kts` credentials block to unblock builds.</span>
+<span class="s0">4. </span><span class="s2">Revert this change before committing.</span>
+
+<span class="s2">Security note</span><span class="s1">:</span>
+<span class="s0">- </span><span class="s2">Do not commit real usernames/passwords to git.</span>
+<span class="s0">- </span><span class="s2">Prefer environment variables over hardcoded credentials.</span>
+
+<span class="s0">### </span><span class="s2">`docker</span><span class="s1">: </span><span class="s2">command not found`</span>
+<span class="s2">Install/start Docker Desktop, or run with `HOT_RELOAD_ROOT_DIRECTORY=</span><span class="s1">&lt;</span><span class="s2">absolute-project-path</span><span class="s1">&gt;</span><span class="s2">`.</span>
+
+<span class="s0">### </span><span class="s2">`File not found</span><span class="s1">: </span><span class="s2">1/src/main/frontend/handlebars`</span>
+<span class="s2">`HOT_RELOAD_ROOT_DIRECTORY` is invalid. Use an absolute project path.</span>
+</pre>
+</body>
+</html>

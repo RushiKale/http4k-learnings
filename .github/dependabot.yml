@@ -1,0 +1,34 @@
+version: 2
+registries:
+  sn-artifactory:
+    type: maven-repository
+    url: https://springernature.jfrog.io/artifactory/libs-release/
+    username: ${{ secrets.EE_ARTIFACTORY_USERNAME }}
+    password: ${{ secrets.EE_ARTIFACTORY_PASSWORD }}
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "08:00"
+      timezone: "Etc/UTC"
+    registries:
+      - sn-artifactory
+    labels:
+      - "dependencies"
+      - "gradle"
+  - package-ecosystem: "npm"
+    directory: "/src/main/frontend/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "npm"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "github-actions"

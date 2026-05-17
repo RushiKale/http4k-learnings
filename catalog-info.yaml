@@ -1,0 +1,25 @@
+# Docs - https://backstage.io/docs/features/software-catalog/descriptor-format/
+# Sample - https://github.com/RoadieHQ/sample-service/blob/main/catalog-info.yaml
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: http4k-sn-webapp-template
+  title: HTTP4K SN Webapp Template
+  description: A template web application for the HTTP4k-SN library.
+  tags:
+    - kotlin
+    - http4k
+  links:
+    - url: https://github.com/springernature/http4k-sn
+      title: HTTP4K-SN library
+    - url: https://http4k.org
+      title: HTTP4k library
+  annotations:
+    github.com/project-slug: springernature/http4k-sn-webapp-template
+    backstage.io/techdocs-ref: dir:.
+spec:
+  type: template
+  owner: http4k-sn
+  lifecycle: production
+  domain: http4k-sn

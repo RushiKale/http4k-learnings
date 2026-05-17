@@ -1,0 +1,27 @@
+services:
+  app:
+    image: eu.gcr.io/halfpipe-io/build-openjdk21-nvm
+    command: ./build
+    working_dir: /root/code
+    volumes:
+      - .:/root/code:delegated
+      - $HOME/.gradle:/root/.gradle:delegated
+    tmpfs:
+      - /run
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '8'
+          memory: 8G
+    cap_drop:
+      - NET_ADMIN
+      - SYS_ADMIN
+
+networks:
+  internal:
+    name: internal
+

@@ -1,0 +1,44 @@
+name: prepare-and-cleanup-project
+on:
+  push:
+    branches:
+      - main
+      - webapp
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare-project:
+    runs-on: ee-runner
+    name: Prepare and cleanup project
+    timeout-minutes: 60
+    if: github.event.repository.name != 'http4k-sn-webapp-template'
+    steps:
+      - name: Fetch sources
+        uses: actions/checkout@v6
+      - name: Prepare project
+        run: |
+          docker-compose -f .github/prepare-and-cleanup-project/docker-compose.yml run \
+            -e GITHUB_REPOSITORY \
+            -e GITHUB_ACTOR \
+            -e BUILD_VERSION \
+            -e GIT_REVISION \
+            prepare
+      - name: Cleanup template files
+        run: |
+          docker-compose -f .github/prepare-and-cleanup-project/docker-compose.yml run \
+            -e GITHUB_REPOSITORY \
+            -e GITHUB_ACTOR \
+            -e BUILD_VERSION \
+            -e GIT_REVISION \
+            cleanup
+      - name: Commit and push files
+        run: |
+          git config --local user.email "noreply@springernature.com"
+          git config --local user.name "Prepare Project GitHub Action"
+          git add .
+          git commit -m "Prepare project and cleanup template files"
+          git push

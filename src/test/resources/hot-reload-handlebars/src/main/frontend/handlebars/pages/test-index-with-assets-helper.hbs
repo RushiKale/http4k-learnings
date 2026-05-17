@@ -1,0 +1,8 @@
+BEGIN HOT RELOAD
+{{~asset "test-main-core.css"~}}
+{{~#if stylesheets}}
+    {{~#each stylesheets}}
+        FILE={{file}}
+    {{~/each}}
+{{~/if}}
+END
