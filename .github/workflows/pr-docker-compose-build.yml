@@ -109,7 +109,7 @@ jobs:
 
       - name: Notify Slack
         if: inputs.slackChannel != '' && failure()
-        uses: slackapi/slack-github-action@v2.1.1
+        uses: slackapi/slack-github-action@v3.0.3
         with:
           method: chat.postMessage
           token: ${{ secrets.EE_SLACK_TOKEN }}
