@@ -13,6 +13,7 @@ import com.springernature.http4k.template.handlers.ModelLoader
 import com.springernature.http4k.template.handlers.Repositories
 import com.springernature.http4k.template.handlers.Subjects
 import com.springernature.http4k.template.menu.MenuApiHandler
+import com.springernature.http4k.template.menu.MenuPageHandler
 import com.springernature.http4k.template.menu.MenuStore
 import org.http4k.config.Environment
 import org.http4k.core.Body
@@ -55,6 +56,7 @@ object TemplateApp {
         val modelLoader = ModelLoader(frontendResources.contextDataResourceLoader)
         val menuStore = MenuStore()
         val menuApiHandler = MenuApiHandler(menuStore)
+        val menuPageHandler = MenuPageHandler(modelLoader, templateViewModelLens, menuStore)
         val home = Home(modelLoader, templateViewModelLens)
         val subjects = Subjects(contentHubApi)
         val repositories = Repositories(gitHubApi)
@@ -62,6 +64,7 @@ object TemplateApp {
 
         return routes(
             "/" bind idpFilters.then(home::root),
+            "/cafe/menu" bind Method.GET to menuPageHandler::showMenu,
             "/api/menu" bind Method.GET to menuApiHandler::list,
             "/assets" bind Method.GET to static(frontendResources.assetsResourceLoader),
             "/subjects/labels" bind Method.GET to subjects::preferredLabels

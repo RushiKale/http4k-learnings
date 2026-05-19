@@ -1,0 +1,19 @@
+{{~asset "main-core.css"~}}
+{{~asset "main-enhanced.css" enhanced=true~}}
+{{~asset "main.js"~}}
+
+{{#>layout}}
+<main id="main-content">
+	<h1 data-test="menu-page-heading">Smart Cafe Menu</h1>
+	<ul data-test="menu-items-list">
+		{{#each menuItems}}
+			<li data-test="menu-item">
+				<h2>{{name}}</h2>
+				<p>{{description}}</p>
+				<p>Price: {{price}}</p>
+			</li>
+		{{/each}}
+	</ul>
+</main>
+{{/layout}}
+

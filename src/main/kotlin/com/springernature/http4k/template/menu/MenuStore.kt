@@ -1,6 +1,6 @@
 package com.springernature.http4k.template.menu
 
-class MenuStore {
+class MenuStore { // service layer
     fun list(): List<MenuItem> = listOf(
         MenuItem(
             id = "coffee-flat-white",
