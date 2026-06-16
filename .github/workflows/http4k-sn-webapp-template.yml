@@ -60,7 +60,7 @@ jobs:
         fi
     - name: 'Notify slack #http4k-sn-template-automated-messages (failure)'
       if: failure()
-      uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+      uses: slackapi/slack-github-action@45a88b9581bfab2566dc881e2cd66d334e621e2c # v3.0.3
       with:
         method: chat.postMessage
         payload: |-
@@ -139,7 +139,7 @@ jobs:
       run: docker-compose -f docker-compose.yml down
     - name: 'Notify slack #http4k-sn-template-automated-messages (failure)'
       if: failure()
-      uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+      uses: slackapi/slack-github-action@45a88b9581bfab2566dc881e2cd66d334e621e2c # v3.0.3
       with:
         method: chat.postMessage
         payload: |-
@@ -204,7 +204,7 @@ jobs:
       run: docker-compose -f docker-compose.yml down
     - name: 'Notify slack #http4k-sn-template-automated-messages (failure)'
       if: failure()
-      uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+      uses: slackapi/slack-github-action@45a88b9581bfab2566dc881e2cd66d334e621e2c # v3.0.3
       with:
         method: chat.postMessage
         payload: |-
@@ -277,7 +277,7 @@ jobs:
         echo "[SNPaaS Mission Control](https://mission-control.snpaas.eu/)" >> $GITHUB_STEP_SUMMARY
     - name: 'Notify slack #http4k-sn-template-automated-messages (failure)'
       if: failure()
-      uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+      uses: slackapi/slack-github-action@45a88b9581bfab2566dc881e2cd66d334e621e2c # v3.0.3
       with:
         method: chat.postMessage
         payload: |-
