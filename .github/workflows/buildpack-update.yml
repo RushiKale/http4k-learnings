@@ -11,7 +11,7 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v6
       - name: run buildpack-update-action
-        uses: springernature/cf-buildpack-update-action@v1.1.0
+        uses: springernature/cf-buildpack-update-action@v1.2.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTHOR_EMAIL: http4k-sn@springernature.com
